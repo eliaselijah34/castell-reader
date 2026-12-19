@@ -14,8 +14,10 @@ jobs:
           gradle-version: 8.11.1
       - run: gradle assembleDebug --no-daemon
         working-directory: CastellsReader
+      - run: find . -name "*.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: CastellsReader-apk
-          path: CastellsREader/app/build/outputs/apk/debug/*.apk
+          path: "**/*.apk"
+          if-no-files-found: error
           
