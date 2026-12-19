@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10141a">
+<title>Castell's Reader</title>
+<style>
+:root{color-scheme:dark;--bg:#10141a;--panel:#191f28;--panel2:#202936;--line:#2b3543;--text:#edf1f7;--muted:#9ba8b8;--accent:#b8a0ff;--accent2:#8d79d8;--good:#72d6aa;--warn:#f0b86e;--bad:#ff8f8f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.app{max-width:760px;margin:auto;min-height:100vh;padding:0 16px 40px}
+header{height:60px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#10141af2;backdrop-filter:blur(12px);z-index:5}
+.brand{display:flex;gap:10px;align-items:center;font-weight:750;min-width:0}
+.logo{flex:none;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#b8a0ff,#7964c8);display:grid;place-items:center;color:#15121e;font-size:14px;font-weight:800}
+.small{font-size:12px;color:var(--muted)}
+.ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.top-actions{display:flex;gap:6px;flex:none}
+.iconbtn,.btn{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 12px;min-height:38px}
+.iconbtn{min-width:38px;padding:8px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#171322;font-weight:700}
+.btn.danger{border-color:#6a3a3a;color:var(--bad)}
+.btn:disabled,.iconbtn:disabled{opacity:.4;cursor:not-allowed}
+main{padding-top:20px}
+.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
+h1{font-size:clamp(26px,7vw,36px);line-height:1.12;margin:6px 0 8px;letter-spacing:-.8px}
+.lead{color:var(--muted);margin:0 0 20px}
+.import{border:1px dashed #5b527a;background:#1c1b2a;border-radius:16px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.import strong{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.book{display:grid;gap:8px;cursor:pointer}
+.book h3{margin:0;font-size:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.progress{height:6px;background:#303947;border-radius:20px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#8d79d8,#c5b5ff);transition:width .3s}
+.tag{font-size:11px;border-radius:20px;padding:3px 8px;background:#293342;color:#c3cddd;white-space:nowrap}
+.tag.done{background:#19372e;color:#83e0b5}.tag.work{background:#3a3220;color:var(--warn)}.tag.err{background:#3b2326;color:var(--bad)}
+.empty{padding:26px 8px;text-align:center;color:var(--muted)}.empty b{color:var(--text);display:block;margin-bottom:4px}
+.notice{padding:11px 13px;border-radius:12px;background:#28243a;border:1px solid #494064;color:#d8cef8;font-size:13px;margin-bottom:12px}
+.notice.err{background:#2f1d20;border-color:#6a3a3a;color:#ffc9c9}
+.notice .btn{margin-top:8px}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
+.toggle{display:flex;background:#11161d;border:1px solid var(--line);padding:3px;border-radius:12px;gap:3px;flex:none}
+.toggle button{border:0;background:transparent;color:var(--muted);border-radius:9px;padding:7px 11px;font-size:13px}
+.toggle button.active{background:#39304f;color:#e8ddff}
+.paper{border-radius:16px;padding:clamp(20px,5vw,40px);min-height:55vh;box-shadow:0 12px 35px #0003;background:var(--pbg);color:var(--ptext)}
+.paper h2{font:700 1.35em/1.25 Georgia,"Times New Roman",serif;margin:0 0 1em}
+.paper p{font:1em/1.8 Georgia,"Times New Roman",serif;margin:0 0 .9em;text-align:left;hyphens:auto}
+.paper .ph{color:var(--pmuted);font-style:italic}
+[data-paper=cream]{--pbg:#f4f0e8;--ptext:#29251f;--pmuted:#7a7165}
+[data-paper=sepia]{--pbg:#e9d9b8;--ptext:#3b2e1c;--pmuted:#7d6a4a}
+[data-paper=night]{--pbg:#171b22;--ptext:#cfd5df;--pmuted:#7f8896}
+.rfoot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px}
+.rfoot .btn{min-width:104px}
+.overlay{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:760px;max-height:86vh;overflow:auto;padding:16px 16px 28px}
+.sheet h3{margin:0 0 4px;font-size:17px}
+.sheet .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.list{display:grid;gap:2px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 8px;border-radius:10px;border:0;background:transparent;text-align:left;width:100%}
+.item:hover,.item.current{background:var(--panel2)}
+.item .t{min-width:0}
+select,input[type=search]{width:100%;background:#11161d;border:1px solid var(--line);border-radius:10px;padding:10px;margin:4px 0 12px}
+label.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:20px;padding:6px 12px;font-size:13px}
+.chip.active{background:#39304f;border-color:var(--accent2);color:#e8ddff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b2540;border:1px solid #5b527a;color:#eee;padding:10px 16px;border-radius:12px;z-index:30;max-width:90vw;font-size:13px}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid #ffffff44;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+(()=>{
+"use strict";
+const native = window.AndroidBridge || null;
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const S = {
+  lib: [], book: null, cur: 0, chap: null, inReader: false,
+  mode: store.get('mode','trans'), fs: store.get('fs',19), paper: store.get('paper','cream'),
+  settings: null, models: {}, importing: false, sheet: null, search: '', toast: null
+};
+
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  for (const k in (props||{})) {
+    const v = props[k];
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) { if (c == null || c === false) continue; e.append(c); }
+  return e;
+}
+const call = (fn,...a) => { if (native && typeof native[fn] === 'function') native[fn](...a); };
+const langName = c => { const l = S.settings && S.settings.languages.find(x => x.code === c); return l ? l.name : (c||'').toUpperCase(); };
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+
+/* ------------------------------------------------------------ render */
+function render(){
+  const app = document.getElementById('app');
+  const scroll = window.scrollY;
+  const oldSheet = app.querySelector('.sheet');
+  const sheetScroll = oldSheet ? oldSheet.scrollTop : 0;
+  app.replaceChildren(...[S.inReader ? readerView() : homeView(), S.sheet ? sheetView() : null, S.toast ? h('div',{class:'toast'},S.toast) : null].filter(Boolean));
+  const newSheet = app.querySelector('.sheet');
+  if (newSheet) newSheet.scrollTop = sheetScroll;
+  if (!S.inReader) window.scrollTo(0, scroll);
+}
+
+function header(left, actions){
+  return h('header',{}, left, h('div',{class:'top-actions'}, actions));
+}
+
+function homeView(){
+  const wrap = h('div',{});
+  wrap.append(header(
+    h('div',{class:'brand'}, h('div',{class:'logo'},'CR'), h('div',{}, "Castell's Reader ", h('span',{class:'small'},'OFFLINE'))),
+    [h('button',{class:'iconbtn',title:'Ajustes','aria-label':'Ajustes',onclick:()=>openSheet({type:'settings'})},'⚙')]
+  ));
+  const main = h('main',{});
+  main.append(h('div',{class:'eyebrow'},'Tu biblioteca, sin conexión'), h('h1',{},'Lee sin fronteras.'),
+    h('p',{class:'lead'},'Importa un libro, y Castell\'s Reader lo traduce en el propio teléfono mientras lees.'));
+  if (!native) main.append(h('div',{class:'notice err'},'Esta interfaz necesita la app Android para importar y traducir libros.'));
+  main.append(h('section',{class:'import'},
+    h('div',{}, h('strong',{},'Importar un libro'), h('div',{class:'small'},'Archivos TXT o EPUB (sin DRM). El idioma se detecta solo.')),
+    h('button',{class:'btn primary',disabled:!native||S.importing,onclick:()=>call('pickBook')}, S.importing ? [h('span',{class:'spinner'}),'Importando…'] : 'Elegir archivo')));
+  if (S.settings && !S.settings.languages.some(l=>l.downloaded)) {
+    main.append(h('div',{class:'notice'},'La primera traducción necesita descargar el modelo de idioma (~30 MB por idioma) con Internet. Después todo funciona sin conexión.'));
+  }
+  if (!S.lib.length) {
+    main.append(h('div',{class:'empty'}, h('b',{},'Tu próxima historia empieza aquí'), 'Todavía no hay libros en la biblioteca.'));
+  }
+  for (const b of S.lib) {
+    const state = b.error ? h('span',{class:'tag err'},'Error') : b.done >= b.total ? h('span',{class:'tag done'},'Traducido') : h('span',{class:'tag work'},'Traduciendo');
+    main.append(h('div',{class:'card book',onclick:()=>openBook(b.id)},
+      h('div',{class:'row'}, h('h3',{class:'ellipsis'},b.title), h('button',{class:'iconbtn',title:'Borrar','aria-label':'Borrar',onclick:e=>{e.stopPropagation();openSheet({type:'delete',id:b.id,title:b.title})}},'🗑')),
+      h('div',{class:'row'}, h('span',{class:'small'}, `${langName(b.src)} → ${langName(b.tgt)} · cap. ${Math.min(b.last+1,b.total)} de ${b.total}`), state),
+      h('div',{class:'progress'}, h('span',{style:`width:${pct(b.done,b.total)}%`})),
+      h('div',{class:'small'}, `${b.done} de ${b.total} capítulos traducidos`)));
+  }
+  wrap.append(main);
+  return wrap;
+}
+
+function readerView(){
+  if (!S.book) return h('div',{}, header(h('div',{class:'brand'}, h('button',{class:'iconbtn','aria-label':'Volver',onclick:closeBook},'←'), h('div',{},'Abriendo…')),[]), h('main',{}, h('div',{class:'empty'},h('span',{class:'spinner'}),'Cargando libro…')));
+  const b = S.book, n = b.chapters.length, c = b.chapters[S.cur];
+  const done = b.chapters.filter(x=>x.status==='done').length;
+  const working = b.chapters.find(x=>x.status==='working');
+  const wrap = h('div',{});
+  wrap.append(header(
+    h('div',{class:'brand'}, h('button',{class:'iconbtn','aria-label':'Volver',onclick:closeBook},'←'), h('div',{class:'ellipsis'},b.title)),
+    [h('button',{class:'iconbtn',title:'Capítulos','aria-label':'Capítulos',onclick:()=>openSheet({type:'toc'})},'☰'),
+     h('button',{class:'iconbtn',title:'Idiomas','aria-label':'Idiomas',onclick:()=>openSheet({type:'lang',src:b.src,tgt:b.tgt})},'🌐'),
+     h('button',{class:'iconbtn',title:'Ajustes','aria-label':'Ajustes',onclick:()=>openSheet({type:'settings'})},'⚙')]
+  ));
+  const main = h('main',{});
+  if (b.error) {
+    main.append(h('div',{class:'notice err'}, b.error, h('br',{}), h('button',{class:'btn',onclick:()=>{b.error=null;call('retry',b.id);render()}},'Reintentar')));
+  } else if (done < n) {
+    main.append(h('div',{class:'notice'}, h('span',{class:'spinner'}),
+      working ? `Traduciendo «${working.title}»… (${done} de ${n} listos)` : done > 0 ? `En cola… (${done} de ${n} listos)` : `Preparando la traducción… (si es la primera vez, se descarga el modelo ${langName(b.src)} → ${langName(b.tgt)})`,
+      h('div',{class:'progress',style:'margin-top:8px'}, h('span',{style:`width:${pct(done,n)}%`}))));
+  }
+  const title = (S.mode==='trans' && S.chap && S.chap.translatedTitle) ? S.chap.translatedTitle : (c ? c.title : '');
+  main.append(h('div',{class:'rhead'},
+    h('div',{style:'min-width:0'}, h('div',{class:'small'},`Capítulo ${S.cur+1} de ${n} · ${S.mode==='trans'?'Traducción · '+langName(b.tgt):'Original · '+langName(b.src)}`)),
+    h('div',{class:'toggle'},
+      h('button',{class:S.mode==='orig'?'active':'',onclick:()=>setMode('orig')},'Original'),
+      h('button',{class:S.mode==='trans'?'active':'',onclick:()=>setMode('trans')},'Traducción'))));
+  const paper = h('article',{class:'paper','data-paper':S.paper,style:`font-size:${S.fs}px`});
+  paper.append(h('h2',{},title));
+  const ch = S.chap && S.chap.index === S.cur ? S.chap : null;
+  if (!ch) {
+    paper.append(h('p',{class:'ph'},'Cargando…'));
+  } else if (S.mode==='orig' || ch.translated != null) {
+    const text = S.mode==='orig' ? ch.original : ch.translated;
+    for (const p of text.split(/\n\n+/)) if (p.trim()) paper.append(h('p',{},p));
+  } else {
+    paper.append(h('p',{class:'ph'}, ch.status==='working' ? 'Este capítulo se está traduciendo ahora mismo. Aparecerá aquí en cuanto termine.' : 'Este capítulo está en la cola de traducción. Aparecerá aquí en cuanto esté listo.'),
+      h('p',{}, h('button',{class:'btn',onclick:()=>setMode('orig')},'Leer el original mientras tanto')));
+  }
+  let sx=0, sy=0;
+  paper.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  paper.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; if(Math.abs(dx)>90&&Math.abs(dy)<50){go(dx<0?1:-1)}},{passive:true});
+  main.append(paper, h('div',{class:'rfoot'},
+    h('button',{class:'btn',disabled:S.cur===0,onclick:()=>go(-1)},'← Anterior'),
+    h('span',{class:'small'},`${S.cur+1} / ${n}`),
+    h('button',{class:'btn primary',disabled:S.cur>=n-1,onclick:()=>go(1)},'Siguiente →')));
+  wrap.append(main);
+  return wrap;
+}
+
+/* ------------------------------------------------------------ hojas */
+function sheetView(){
+  const sh = S.sheet;
+  let body;
+  if (sh.type==='toc') body = tocSheet();
+  else if (sh.type==='lang') body = langSheet(sh);
+  else if (sh.type==='delete') body = deleteSheet(sh);
+  else body = settingsSheet();
+  return h('div',{class:'overlay',onclick:e=>{if(e.target.classList.contains('overlay'))closeSheet()}}, h('div',{class:'sheet'},body));
+}
+
+function tocSheet(){
+  const b = S.book;
+  const list = h('div',{class:'list'});
+  b.chapters.forEach((c,i)=>{
+    const tag = c.status==='done' ? h('span',{class:'tag done'},'✓') : c.status==='working' ? h('span',{class:'tag work'},'…') : h('span',{class:'tag'},'·');
+    list.append(h('button',{class:'item'+(i===S.cur?' current':''),onclick:()=>{closeSheet();goTo(i)}}, h('span',{class:'t ellipsis'},`${i+1}. ${c.title}`), tag));
+  });
+  const el = h('div',{}, h('h3',{},'Capítulos'), h('p',{class:'sub'},'✓ traducido · … traduciendo · · en cola'), list);
+  if(!S.sheet.scrolled){S.sheet.scrolled=true;setTimeout(()=>{const cur=document.querySelector('.sheet .current');if(cur)cur.scrollIntoView({block:'center'})},0);}
+  return el;
+}
+
+function langOptions(sel){
+  const langs = S.settings ? S.settings.languages : [{code:sel,name:langName(sel),downloaded:false}];
+  return langs.map(l=>h('option',{value:l.code,selected:l.code===sel}, l.name + (l.downloaded?' ✓':'')));
+}
+function langSheet(sh){
+  const s1 = h('select',{onchange:e=>sh.src=e.target.value}, langOptions(sh.src));
+  const s2 = h('select',{onchange:e=>sh.tgt=e.target.value}, langOptions(sh.tgt));
+  return h('div',{}, h('h3',{},'Idiomas del libro'),
+    h('p',{class:'sub'},'Cambiarlos vuelve a traducir todo el libro. ✓ = modelo ya descargado. Entre dos idiomas distintos del inglés, ML Kit usa el inglés como puente y descarga también ese modelo.'),
+    h('label',{class:'small'},'El libro está escrito en'), s1,
+    h('label',{class:'small'},'Traducir al'), s2,
+    h('div',{class:'row'}, h('button',{class:'btn',onclick:closeSheet},'Cancelar'),
+      h('button',{class:'btn primary',onclick:()=>{ if(sh.src===sh.tgt){toast('Elige idiomas distintos.');return;} call('setBookLanguages',S.book.id,sh.src,sh.tgt); closeSheet(); }},'Aplicar y traducir')));
+}
+
+function deleteSheet(sh){
+  return h('div',{}, h('h3',{},'¿Borrar este libro?'), h('p',{class:'sub'},`«${sh.title}» y sus traducciones se eliminarán del teléfono.`),
+    h('div',{class:'row'}, h('button',{class:'btn',onclick:closeSheet},'Cancelar'),
+      h('button',{class:'btn danger',onclick:()=>{call('deleteBook',sh.id); closeSheet();}},'Borrar')));
+}
+
+function settingsSheet(){
+  const st = S.settings;
+  const el = h('div',{}, h('h3',{},'Ajustes'), h('p',{class:'sub'},'Lectura y modelos de idioma'));
+  el.append(h('div',{class:'small'},'Tamaño de letra'),
+    h('div',{class:'chips'}, h('button',{class:'chip',onclick:()=>setFs(S.fs-1)},'A−'), h('span',{class:'chip'},S.fs+' px'), h('button',{class:'chip',onclick:()=>setFs(S.fs+1)},'A+')),
+    h('div',{class:'small'},'Fondo del texto'),
+    h('div',{class:'chips'}, [['cream','Papel'],['sepia','Sepia'],['night','Noche']].map(([k,n])=>h('button',{class:'chip'+(S.paper===k?' active':''),onclick:()=>{S.paper=k;store.set('paper',k);render()}},n))));
+  if (!st) { el.append(h('p',{class:'sub'},'Cargando modelos…')); return el; }
+  el.append(h('label',{class:'sw'}, h('span',{}, 'Descargar modelos solo con Wi‑Fi', h('div',{class:'small'},'Cada idioma ocupa ~30 MB. Si está activado y no hay Wi‑Fi, la descarga espera.')),
+    h('input',{type:'checkbox',checked:st.wifiOnly,onchange:e=>{st.wifiOnly=e.target.checked;call('setWifiOnly',st.wifiOnly)}})));
+  el.append(h('div',{class:'small',style:'margin-top:8px'},'Modelos de idioma'));
+  const search = h('input',{type:'search',placeholder:'Buscar idioma…',value:S.search,oninput:e=>{S.search=e.target.value; fill();}});
+  const list = h('div',{class:'list'});
+  function fill(){
+    list.replaceChildren();
+    const q = S.search.trim().toLowerCase();
+    const rows = st.languages.filter(l=>!q||l.name.toLowerCase().includes(q)||l.code.includes(q))
+      .sort((a,b)=>(b.downloaded-a.downloaded)||a.name.localeCompare(b.name,'es'));
+    for (const l of rows) {
+      const ms = S.models[l.code];
+      let action;
+      if (ms==='downloading') action = h('span',{class:'small'},[h('span',{class:'spinner'}),'Descargando…']);
+      else if (l.downloaded) action = h('button',{class:'btn',onclick:()=>{call('deleteModel',l.code)}},'Borrar');
+      else action = h('button',{class:'btn primary',onclick:()=>{S.models[l.code]='downloading';call('downloadModel',l.code);fill()}},'Descargar');
+      list.append(h('div',{class:'item'}, h('span',{class:'t'}, l.name+' ', h('span',{class:'small'},l.code), ms&&ms.startsWith&&ms.startsWith('error:')?h('div',{class:'small',style:'color:var(--bad)'},ms.slice(6)):null), action));
+    }
+  }
+  fill();
+  el.append(search, list);
+  return el;
+}
+
+/* ------------------------------------------------------------ acciones */
+function openSheet(s){ S.sheet = s; render(); }
+function closeSheet(){ S.sheet = null; render(); }
+function toast(msg){ S.toast = msg; render(); clearTimeout(toast.t); toast.t = setTimeout(()=>{S.toast=null;render()},3500); }
+function setFs(v){ S.fs = Math.max(14,Math.min(30,v)); store.set('fs',S.fs); render(); }
+function setMode(m){ S.mode = m; store.set('mode',m); render(); }
+
+function openBook(id){
+  S.inReader = true; S.chap = null; S.book = null; render();
+  call('openBook', id);
+}
+function closeBook(){
+  call('closeBook'); S.inReader = false; S.book = null; S.chap = null; S.sheet = null; render();
+}
+function requestChapter(i, priority){
+  S.chap = null;
+  call('getChapter', S.book.id, i);
+  if (priority) { call('prioritize', S.book.id, i); call('saveProgress', S.book.id, i); }
+}
+function goTo(i){
+  if (!S.book || i < 0 || i >= S.book.chapters.length) return;
+  S.cur = i; requestChapter(i, true); window.scrollTo(0,0); render();
+}
+function go(d){ goTo(S.cur + d); }
+
+/* ------------------------------------------------------------ llamadas desde Android */
+window.CastellsReader = {
+  onLibrary(list){ S.lib = list; if (!S.inReader && (!S.sheet || S.sheet.type==='delete')) render(); },
+  onImportState(s){
+    S.importing = s.state === 'working';
+    if (s.state === 'error') toast(s.message || 'No se pudo importar el archivo.');
+    if (s.state === 'done') { toast('Libro importado. La traducción empieza en segundo plano.'); }
+    render();
+  },
+  onBookOpened(m){
+    const same = S.book && S.book.id === m.id;
+    S.book = { id:m.id, title:m.title, src:m.src, tgt:m.tgt, error:m.error,
+      chapters:m.chapters.map(c=>({title:c[1],tt:c[2],status:c[3]})) };
+    if (!same) S.cur = Math.max(0, Math.min(m.last, S.book.chapters.length-1));
+    S.inReader = true;
+    requestChapter(S.cur, !same);
+    render();
+  },
+  onChapter(d){
+    if (!S.book || d.bookId !== S.book.id || d.index !== S.cur) return;
+    S.chap = d;
+    if (d.translated != null && S.book.chapters[d.index]) S.book.chapters[d.index].status = 'done';
+    render();
+  },
+  onStatuses(id, arr, err){
+    if (!S.book || S.book.id !== id) return;
+    S.book.chapters.forEach((c,i)=>{ if (arr[i]) c.status = arr[i]; });
+    S.book.error = err;
+    const ch = S.chap;
+    if (ch && ch.index === S.cur && arr[S.cur] === 'done' && ch.translated == null) call('getChapter', id, S.cur);
+    if (!S.sheet || S.sheet.type==='toc') render();
+  },
+  onSettings(s){ S.settings = s; render(); },
+  onModelState(code, state, msg){
+    if (S.settings) {
+      const l = S.settings.languages.find(x=>x.code===code);
+      if (l && state==='ready') l.downloaded = true;
+      if (l && state==='deleted') l.downloaded = false;
+    }
+    if (state==='error') { S.models[code] = 'error:' + (msg||'Error'); } else delete S.models[code];
+    if (state==='downloading') S.models[code] = 'downloading';
+    render();
+  },
+  onToast(m){ toast(m); },
+  back(){
+    if (S.sheet) { closeSheet(); return true; }
+    if (S.inReader) { closeBook(); return true; }
+    return false;
+  }
+};
+
+render();
+call('ready');
+})();
+</script>
+</body>
+</html>
